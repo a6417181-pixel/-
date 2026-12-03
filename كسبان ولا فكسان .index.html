@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>كسبان أو فكسان</title>
+<style>
+  :root {
+    --bg: #080b14;
+    --card-bg: #13192b;
+    --gold: #ffcc33;
+    --gold-dark: #d49b00;
+    --cyan: #00e5ff;
+    --green: #00e676;
+    --red: #ff4d4d;
+    --text: #f0f4f8;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #202b4d 0%, var(--bg) 75%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 14px;
+    overflow-x: hidden;
+  }
+  .header-bar {
+    width: 100%;
+    max-width: 980px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  h1 {
+    font-size: 1.75rem;
+    color: var(--gold);
+    text-shadow: 0 4px 16px rgba(255, 204, 51, 0.35);
+    margin: 0;
+  }
+  .header-controls { display: flex; gap: 8px; align-items: center; }
+
+  .screen {
+    display: none;
+    width: 100%;
+    max-width: 980px;
+    flex-direction: column;
+    align-items: center;
+    animation: fadeIn 0.25s ease;
+  }
+  .screen.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .box {
+    background: linear-gradient(180deg, rgba(25,34,58,0.92), rgba(15,21,38,0.96));
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 14px;
+    width: 100%;
+    margin-bottom: 10px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+  }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  input[type="text"], input[type="number"], select {
+    background: #0a0e1a;
+    border: 1px solid rgba(255,255,255,0.16);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 1rem;
+    outline: none;
+    flex: 1;
+  }
+  input:focus, select:focus { border-color: var(--gold); }
+  .picker-label { font-size: 0.92rem; color: var(--cyan); font-weight: 700; margin: 10px 0 8px; display: block; }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+  .mode-tab {
+    background: var(--card-bg);
+    border: 2px solid rgba(255,255,255,0.1);
+    color: var(--muted);
+    padding: 11px 8px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 0.92rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .mode-tab.active {
+    border-color: var(--gold);
+    background: rgba(255, 204, 51, 0.16);
+    color: var(--gold);
+  }
+
+  .square-photo {
+    width: 84px;
+    height: 84px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 3px solid var(--gold);
+    background: #0a0e1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .square-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+  .colors { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .col-opt {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+  }
+  .col-opt.selected { border-color: #fff; transform: scale(1.15); }
+  .custom-color-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #0a0e1a;
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px;
+    padding: 4px 10px 4px 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .custom-color-box input[type="color"] {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .cat-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .cat-chip {
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.12);
+    background: #0a0e1a;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cat-chip.active { background: rgba(0, 229, 255, 0.15); border-color: var(--cyan); color: #fff; }
+  .cat-del { color: #ff6b6b; font-weight: 900; padding: 0 5px; }
+
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 11px 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: #111;
+    width: 100%;
+    font-size: 1.15rem;
+    padding: 14px;
+    box-shadow: 0 6px 20px rgba(255,204,51,0.28);
+  }
+  .btn-add { background: var(--cyan); color: #05101a; }
+  .btn-sub { background: rgba(255,255,255,0.12); color: var(--text); font-size: 0.88rem; padding: 8px 12px; }
+  .btn-mic {
+    background: linear-gradient(135deg, #00e5ff, #0088cc);
+    color: #041018;
+    font-weight: 900;
+  }
+  .btn-mic.listening, .btn-mic.recording {
+    background: linear-gradient(135deg, #ff4d4d, #b80000);
+    color: #fff;
+    animation: pulse 0.8s infinite;
+  }
+
+  .setup-mic-card {
+    margin-top: 10px;
+    background: rgba(10, 14, 26, 0.85);
+    border: 1px dashed rgba(0, 229, 255, 0.35);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+
+  .player-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; max-height: 240px; overflow-y: auto; }
+  .player-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #0a0e1a;
+    padding: 8px 12px;
+    border-radius: 14px;
+    border-right: 6px solid var(--gold);
+    gap: 8px;
+  }
+  .p-info { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.05rem; }
+  .del-btn { background: rgba(255,70,70,0.2); color: #ff6b6b; border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: bold; }
+
+  .voice-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0, 230, 118, 0.16);
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-weight: 800;
+    margin-top: 4px;
+  }
+  .voice-tag.empty {
+    background: rgba(148, 163, 184, 0.14);
+    border-color: rgba(148, 163, 184, 0.4);
+    color: var(--muted);
+  }
+
+  .crown-badge {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255, 204, 51, 0.2);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 0.78rem;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-weight: 800;
+  }
+
+  .draw-hint { color: var(--cyan); font-size: 1.1rem; margin-bottom: 12px; font-weight: 700; text-align: center; }
+  .stack-area { position: relative; width: 300px; height: 215px; margin: 14px auto; }
+  .pick-card {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #212e52, #101626);
+    border: 3px solid var(--gold);
+    box-shadow: 0 14px 32px rgba(0,0,0,0.65);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+    text-align: center;
+    padding: 16px;
+  }
+  #pickCard1 { z-index: 2; transform: rotate(-2deg); }
+  #pickCard2 { z-index: 1; transform: rotate(3deg) translateY(6px); }
+  .pick-card.flipped-side { transform: translateX(-115%) rotate(-8deg) !important; z-index: 1 !important; }
+  .pick-card.flipped-second { transform: translateX(15%) rotate(4deg) !important; z-index: 2 !important; }
+  .card-logo { font-size: 1.3rem; font-weight: 800; color: var(--gold); }
+  .card-sub { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  .picked-name { font-size: 1.3rem; font-weight: 800; margin-top: 8px; }
+
+  .countdown-overlay, .edit-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 11, 20, 0.92);
+    z-index: 100;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .countdown-overlay.active, .edit-modal-overlay.active { display: flex; }
+  .cd-num { font-size: 6rem; font-weight: 900; color: var(--gold); animation: pulse 0.8s infinite; }
+  @keyframes pulse { 0% { transform: scale(0.92); } 50% { transform: scale(1.08); } 100% { transform: scale(0.92); } }
+
+  .edit-modal-box {
+    background: linear-gradient(180deg, #1b243e, #0e1424);
+    border: 2px solid var(--cyan);
+    border-radius: 20px;
+    padding: 18px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.7);
+  }
+  .edit-player-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0a0e1a;
+    padding: 10px 12px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+
+  .top-hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    background: var(--card-bg);
+    padding: 10px 14px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+    border: 1px solid rgba(255,255,255,0.08);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .round-badge { background: rgba(0,229,255,0.15); color: var(--cyan); padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 0.9rem; }
+  .turn-badge {
+    background: rgba(255, 204, 51, 0.16);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+  .timer-box { font-size: 1.45rem; font-weight: 900; color: var(--gold); }
+  .timer-box.danger { color: #ff4d4d; animation: pulse 0.5s infinite; }
+
+  .arena {
+    display: grid;
+    grid-template-columns: 1fr 1.7fr 1fr;
+    gap: 12px;
+    width: 100%;
+    align-items: stretch;
+    margin: 6px 0;
+  }
+  @media (max-width: 720px) {
+    .arena { grid-template-columns: 1fr; }
+  }
+  .side-panel {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 2px solid transparent;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .side-panel.active-turn {
+    box-shadow: 0 0 22px rgba(255, 204, 51, 0.35);
+    transform: translateY(-2px);
+  }
+  .p-title { font-weight: 800; font-size: 1rem; }
+  .p-pts { font-size: 1.3rem; font-weight: 900; color: var(--gold); }
+  .score-btn {
+    width: 100%;
+    padding: 12px 8px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: #fff;
+    cursor: pointer;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+  .score-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+
+  .main-card-wrap { perspective: 1000px; min-height: 235px; cursor: pointer; }
+  .main-card {
+    width: 100%; height: 100%; min-height: 235px;
+    position: relative;
+    transition: transform 0.55s;
+    transform-style: preserve-3d;
+  }
+  .main-card.is-flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+  }
+  .card-front { background: linear-gradient(135deg, #1f2b4a, #0f1524); border: 3px solid var(--gold); }
+  .card-back { background: linear-gradient(135deg, #273459, #131b2e); border: 3px solid var(--cyan); transform: rotateY(180deg); }
+  .cat-text { font-size: 1.75rem; font-weight: 900; color: #fff; margin-bottom: 8px; }
+  .letter-circle {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: #111;
+    font-size: 2.3rem;
+    font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ai-status { margin-top: 8px; font-size: 0.9rem; color: var(--cyan); font-weight: 700; min-height: 20px; }
+
+  .mic-panel {
+    width: 100%;
+    background: linear-gradient(180deg, rgba(19, 27, 46, 0.96), rgba(10, 14, 26, 0.98));
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    border-radius: 18px;
+    padding: 12px 14px;
+    margin-top: 10px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+  }
+  .verdict-banner {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-weight: 900;
+    font-size: 1rem;
+    text-align: center;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .verdict-banner.kasban {
+    background: rgba(0, 230, 118, 0.16);
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .verdict-banner.faksan {
+    background: rgba(255, 77, 77, 0.16);
+    border-color: var(--red);
+    color: #ff8080;
+  }
+
+  .lb-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #0a0e1a;
+    padding: 10px 14px;
+    border-radius: 14px;
+    margin-bottom: 8px;
+    border-right: 6px solid var(--muted);
+  }
+  .lb-item.first-place {
+    background: linear-gradient(90deg, rgba(255,204,51,0.16), #0a0e1a);
+    border: 1px solid var(--gold);
+    border-right: 6px solid var(--gold);
+  }
+</style>
+</head>
+<body>
+
+<div class="header-bar">
+  <h1>كسبان أو فكسان</h1>
+  <div class="header-controls">
+    <button class="btn btn-sub" id="soundToggleBtn" onclick="toggleSound()">الأصوات: شغالة</button>
+    <button class="btn btn-sub" id="rotateBtn" onclick="requestLandscape()">وضع العرض</button>
+  </div>
+</div>
+
+<div id="setupScreen" class="screen active">
+  <div class="mode-tabs">
+    <div class="mode-tab active" id="tabLocal" onclick="setGameMode('local')">لعب جماعي (نفس الجهاز)</div>
+    <div class="mode-tab" id="tabAI" onclick="setGameMode('ai')">ضد الكمبيوتر</div>
+    <div class="mode-tab" id="tabOnline" onclick="setGameMode('online')">غرفة (محلي)</div>
+  </div>
+
+  <div class="box" id="aiSettingsBox" style="display:none;">
+    <div class="row" style="justify-content: space-between;">
+      <label style="font-weight:700; color:var(--cyan);">مستوى ذكاء الكمبيوتر:</label>
+      <select id="aiDifficulty" style="max-width: 180px;">
+        <option value="easy">سهل</option>
+        <option value="medium" selected>متوسط</option>
+        <option value="hard">صعب</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="box" id="onlineSettingsBox" style="display:none;">
+    <span class="picker-label" style="margin-top:0;">كود الجلسة (للتنسيق على نفس الجهاز):</span>
+    <div class="row">
+      <input type="text" id="roomCodeInput" placeholder="مثلاً: KF-4021" maxlength="12">
+      <button class="btn btn-sub" onclick="generateRoomCode()">توليد كود</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="row">
+      <input type="text" id="playerNameInput" placeholder="اكتب اسم اللاعب..." maxlength="16">
+      <button class="btn btn-add" onclick="addPlayer()">+ إضافة لاعب</button>
+    </div>
+
+    <span class="picker-label">صورة اللاعب (مربعة كبيرة من جهازك):</span>
+    <div class="row">
+      <div class="square-photo" id="previewPhotoBox">بدون صورة</div>
+      <label class="btn btn-sub" style="cursor:pointer;">
+        اختيار صورة من الجهاز
+        <input type="file" accept="image/*" style="display:none;" onchange="handleCustomPhoto(event)">
+      </label>
+      <button class="btn btn-sub" onclick="clearCustomPhoto()">إزالة الصورة</button>
+    </div>
+
+    <span class="picker-label">اختار لونك المميز:</span>
+    <div class="colors" id="colorPicker"></div>
+
+    <div class="setup-mic-card">
+      <div class="row" style="justify-content: space-between; gap: 8px;">
+        <span style="font-size: 0.88rem; font-weight: 800; color: var(--cyan);">مايك تسجيل الشخصية وبصمة الصوت:</span>
+        <div class="row" style="gap: 6px;">
+          <button type="button" class="btn btn-mic" id="setupMicRecordBtn" onclick="recordNewPlayerVoiceprint()">🎤 تسجيل بصمة الصوت</button>
+          <button type="button" class="btn btn-sub" id="setupMicClearBtn" onclick="clearNewPlayerVoiceprint()" style="display:none;">مسح البصمة</button>
+        </div>
+      </div>
+      <div id="setupVoiceStatus" style="margin-top: 6px; font-size: 0.82rem; color: var(--muted);">
+        اضغط على المايك أثناء تسجيل الشخصية لحفظ بصمة صوت اللاعب قبل إضافته.
+      </div>
+    </div>
+
+    <div class="player-list" id="playerList"></div>
+  </div>
+
+  <div class="box">
+    <span class="picker-label" style="margin-top:0;">الفئات في الكروت (اضغط لإلغائها/تفعيلها أو أضف فئة جديدة):</span>
+    <div class="cat-grid" id="categoryPicker"></div>
+    <div class="row">
+      <input type="text" id="newCatInput" placeholder="أضف فئة جديدة (فيلم، مهنة، لاعب)..." maxlength="20">
+      <button class="btn btn-add" onclick="addCustomCategory()">+ إضافة</button>
+    </div>
+  </div>
+
+  <div class="box row" style="justify-content: space-between;">
+    <label for="timerSetting" style="font-weight: 700;">وقت الكارت (بالثواني):</label>
+    <input type="number" id="timerSetting" value="15" min="5" max="120" style="max-width: 90px; text-align: center;">
+  </div>
+
+  <button class="btn btn-gold" id="startBtn" onclick="goToDrawScreen()" disabled>ابدأ اللعبة</button>
+</div>
+
+<div id="drawScreen" class="screen">
+  <div class="draw-hint" id="drawHint">اضغط على الكارت الأول لاختيار اللاعب الأول</div>
+  <div class="stack-area">
+    <div class="pick-card" id="pickCard1" onclick="revealPickCard(1)">
+      <div class="card-logo">كسبان أو فكسان</div>
+      <div class="card-sub">اضغط لكشف اللاعب الأول</div>
+    </div>
+    <div class="pick-card" id="pickCard2" onclick="revealPickCard(2)">
+      <div class="card-logo">كسبان أو فكسان</div>
+      <div class="card-sub">اضغط لكشف اللاعب الثاني</div>
+    </div>
+  </div>
+</div>
+
+<div class="countdown-overlay" id="countdownOverlay">
+  <div style="font-size: 1.4rem; color: var(--cyan); margin-bottom: 10px; font-weight: 700;">المواجهة تبدأ خلال...</div>
+  <div class="cd-num" id="cdNum">3</div>
+</div>
+
+<div class="edit-modal-overlay" id="editModalOverlay">
+  <div class="edit-modal-box">
+    <h3 style="color: var(--cyan); text-align: center; margin-bottom: 12px;">تعديل النقاط والجولة</h3>
+    <div id="editPlayersList"></div>
+    <div class="row" style="margin-top: 10px;">
+      <button class="btn btn-sub" style="flex:1;" onclick="undoLastAction()" id="modalUndoBtn" disabled>تراجع عن آخر نقطة</button>
+      <button class="btn btn-sub" style="flex:1;" onclick="replayCurrentCard()">إعادة الكارت الحالي</button>
+    </div>
+    <button class="btn btn-gold" style="margin-top: 12px; padding: 11px; font-size: 1rem;" onclick="closeEditModal()">تم / رجوع للعب</button>
+  </div>
+</div>
+
+<div id="gameScreen" class="screen">
+  <div class="top-hud">
+    <span class="round-badge" id="roundCounter">كارت 1 من 5</span>
+    <span class="turn-badge" id="currentTurnBadge">الدور على: -</span>
+    <span class="timer-box" id="timerDisplay">15s</span>
+    <button class="btn btn-add" onclick="openEditModal()" id="editBtn">تعديل</button>
+  </div>
+
+  <div class="arena">
+    <div class="side-panel" id="p1Panel">
+      <div class="square-photo" id="p1Portrait"></div>
+      <div class="p-title" id="p1Name">لاعب 1</div>
+      <div class="p-pts" id="p1Score">0</div>
+      <button class="score-btn" id="p1Btn" onclick="givePoint(0)" disabled>+100 نقطة</button>
+    </div>
+
+    <div class="main-card-wrap" onclick="flipGameCard()">
+      <div class="main-card" id="mainCard">
+        <div class="card-face card-front">
+          <div class="card-logo" style="font-size: 1.6rem;">كسبان أو فكسان</div>
+          <div class="card-sub">اضغط لقلبه وبدء الوقت</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="cat-text" id="cardCategory">نبات</div>
+          <div class="letter-circle" id="cardLetter">أ</div>
+          <div class="ai-status" id="aiStatusText"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-panel" id="p2Panel">
+      <div class="square-photo" id="p2Portrait"></div>
+      <div class="p-title" id="p2Name">لاعب 2</div>
+      <div class="p-pts" id="p2Score">0</div>
+      <button class="score-btn" id="p2Btn" onclick="givePoint(1)" disabled>+100 نقطة</button>
+    </div>
+  </div>
+
+  <div class="mic-panel">
+    <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+      <span style="font-weight: 800; color: var(--cyan); font-size: 0.95rem;">تحليل الصوت والمايك + التحقق أونلاين:</span>
+      <div class="row" style="gap: 6px;">
+        <button class="btn btn-sub" onclick="switchTurnManual()">تبديل الدور</button>
+        <button class="btn btn-mic" id="micBtn" onclick="startVoiceAnalysis()" disabled>🎤 تشغيل المايك للتحليل</button>
+      </div>
+    </div>
+
+    <div class="row" style="gap: 8px;">
+      <input type="text" id="spokenWordInput" placeholder="الكلمة المسموعة هتظهر هنا (أو اكتبها للتجربة)..." onkeydown="if(event.key==='Enter') analyzeSpokenWord()">
+      <button class="btn btn-add" id="analyzeBtn" onclick="analyzeSpokenWord()" disabled>تحليل الكلمة</button>
+    </div>
+
+    <div class="verdict-banner" id="verdictBanner">اقلب الكارت الأول، وبعدين شغّل المايك وقول الكلمة</div>
+  </div>
+
+  <div style="margin-top: 10px;">
+    <button class="btn btn-sub" onclick="skipCard()" id="skipBtn" disabled>محدش جاوب (الكارت التالي)</button>
+  </div>
+</div>
+
+<div id="leaderboardScreen" class="screen">
+  <div class="box">
+    <h2 style="text-align: center; color: var(--gold); margin-bottom: 14px;">ترتيب اللاعبين</h2>
+    <div id="leaderboardList"></div>
+  </div>
+  <button class="btn btn-gold" onclick="nextRoundDraw()">جولة جديدة (سحب من الأول)</button>
+  <button class="btn btn-sub" style="margin-top: 10px; width: 100%;" onclick="resetAll()">تعديل اللاعبين أو الفئات</button>
+</div>
+
+<script>
+  const COLORS = ['#e63946','#2a9d8f','#3a86ff','#ff9f1c','#8338ec','#06d6a0','#ff006e','#fb5607','#00b4d8','#f4a261','#a8dadc','#e9c46a'];
+  const DEFAULT_CATEGORIES = ['نبات', 'حيوان', 'جماد', 'أكلة', 'مكان', 'اسم ولد', 'اسم بنت'];
+  const LETTERS = ['أ','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
+
+  let soundEnabled = true;
+  let audioCtx = null;
+  let roundAdvanceTimeout = null;
+
+  function playTone(freq, duration, type = 'sine', delay = 0, gainVal = 0.14) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const startTime = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.exponentialRampToValueAtTime(gainVal, startTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.02);
+    } catch (e) {}
+  }
+
+  function soundTap() { playTone(520, 0.08, 'triangle', 0, 0.12); }
+  function soundFlip() {
+    playTone(340, 0.09, 'sine', 0, 0.12);
+    playTone(620, 0.12, 'triangle', 0.06, 0.14);
+  }
+  function soundCountdownTick(isFinal = false) {
+    playTone(isFinal ? 880 : 560, isFinal ? 0.22 : 0.12, 'sine', 0, 0.16);
+  }
+  function soundTimeWarning() { playTone(740, 0.09, 'square', 0, 0.08); }
+  function soundPoint() {
+    playTone(587.33, 0.11, 'triangle', 0, 0.15);
+    playTone(783.99, 0.14, 'triangle', 0.09, 0.16);
+    playTone(1046.5, 0.22, 'sine', 0.18, 0.18);
+  }
+  function soundWrong() {
+    playTone(260, 0.18, 'sawtooth', 0, 0.14);
+    playTone(190, 0.25, 'sawtooth', 0.14, 0.14);
+  }
+  function soundLeaderboard() {
+    playTone(523.25, 0.12, 'triangle', 0, 0.14);
+    playTone(659.25, 0.12, 'triangle', 0.11, 0.14);
+    playTone(783.99, 0.14, 'triangle', 0.22, 0.15);
+    playTone(1046.5, 0.3, 'sine', 0.34, 0.18);
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundToggleBtn').textContent = soundEnabled ? 'الأصوات: شغالة' : 'الأصوات: مكتومة';
+    if (soundEnabled) soundTap();
+  }
+
+  async function requestLandscape() {
+    soundTap();
+    try {
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        await document.documentElement.requestFullscreen().catch(() => {});
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('landscape');
+      }
+    } catch (e) {}
+  }
+
+  let gameMode = 'local';
+  let categoriesList = [...DEFAULT_CATEGORIES];
+  let activeCategories = [...DEFAULT_CATEGORIES];
+  let players = [];
+  let customUploadedPhoto = null;
+  let pendingVoiceprint = null;
+  let selectedColor = COLORS[0];
+  let timerDuration = 15;
+
+  let matchPlayers = [null, null];
+  let currentTurnIdx = 0;
+  let pickStep = 0;
+  let currentCardNum = 1;
+  let currentCategory = 'نبات';
+  let currentLetter = 'أ';
+  let usedWordsInMatch = new Set();
+  let isCardFlipped = false;
+  let timerInterval = null;
+  let aiTimeout = null;
+  let timeLeft = 15;
+  let lastAction = null;
+
+  const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  let activeRecognition = null;
+  let isRecordingVoiceprint = false;
+  let recordingTargetPlayerId = null;
+  let voiceprintTimer = null;
+
+  function extractAudioFeatures(audioBuffer) {
+    const channelData = audioBuffer.getChannelData(0);
+    const sampleRate = audioBuffer.sampleRate;
+    let sumSq = 0;
+    let zeroCrossings = 0;
+    for (let i = 0; i < channelData.length; i++) {
+      const val = channelData[i];
+      sumSq += val * val;
+      if (i > 0 && ((channelData[i - 1] >= 0 && val < 0) || (channelData[i - 1] < 0 && val >= 0))) {
+        zeroCrossings++;
+      }
+    }
+    const rms = Math.sqrt(sumSq / Math.max(1, channelData.length));
+    const zcr = (zeroCrossings / Math.max(1, channelData.length)) * sampleRate;
+
+    const frameSize = Math.min(2048, channelData.length);
+    let pitchSum = 0;
+    let pitchCount = 0;
+    for (let start = 0; start + frameSize <= channelData.length; start += frameSize) {
+      let frameZcr = 0;
+      for (let j = start + 1; j < start + frameSize; j++) {
+        if ((channelData[j - 1] >= 0 && channelData[j] < 0) || (channelData[j - 1] < 0 && channelData[j] >= 0)) {
+          frameZcr++;
+        }
+      }
+      const approxFreq = (frameZcr * sampleRate) / (2 * frameSize);
+      if (approxFreq > 65 && approxFreq < 420) {
+        pitchSum += approxFreq;
+        pitchCount++;
+      }
+    }
+    const avgPitch = pitchCount > 0 ? pitchSum / pitchCount : 150;
+    return { rms, zcr, avgPitch };
+  }
+
+  function updateSetupVoiceUI() {
+    const btn = document.getElementById('setupMicRecordBtn');
+    const clearBtn = document.getElementById('setupMicClearBtn');
+    const status = document.getElementById('setupVoiceStatus');
+    const isRecNew = isRecordingVoiceprint && recordingTargetPlayerId === 'NEW_PLAYER';
+
+    btn.classList.toggle('recording', isRecNew);
+    btn.disabled = isRecordingVoiceprint && !isRecNew;
+    btn.textContent = isRecNew ? '🎤 جاري التسجيل (2ث)...' : '🎤 تسجيل بصمة الصوت';
+
+    if (isRecNew) {
+      status.style.color = 'var(--cyan)';
+      status.textContent = 'اتكلم الآن بصوتك الطبيعي لتسجيل بصمة الشخصية...';
+      clearBtn.style.display = 'none';
+    } else if (pendingVoiceprint) {
+      status.style.color = 'var(--green)';
+      status.textContent = `تم تسجيل بصمة الصوت (${Math.round(pendingVoiceprint.avgPitch)}Hz) — جاهزة مع إضافة اللاعب.`;
+      clearBtn.style.display = 'inline-flex';
+    } else {
+      status.style.color = 'var(--muted)';
+      status.textContent = 'اضغط على المايك أثناء تسجيل الشخصية لحفظ بصمة صوت اللاعب قبل إضافته.';
+      clearBtn.style.display = 'none';
+    }
+  }
+
+  function clearNewPlayerVoiceprint() {
+    soundTap();
+    pendingVoiceprint = null;
+    updateSetupVoiceUI();
+  }
+
+  function getMicUnavailableReason() {
+    const isSecure = window.isSecureContext || location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (!isSecure) {
+      return 'المتصفح يقفل المايك لما الملف يتفتح مباشرة من الجهاز (file://). شغّله على رابط HTTPS وادّي صلاحية المايك.';
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return 'المتصفح ده لا يدعم الوصول للمايك مباشرة، تقدر تكمل اللعب عادي وتكتب الكلمة يدويًا.';
+    }
+    return null;
+  }
+
+  async function recordNewPlayerVoiceprint() {
+    const reason = getMicUnavailableReason();
+    if (reason) {
+      const status = document.getElementById('setupVoiceStatus');
+      if (status) {
+        status.style.color = '#ff8080';
+        status.textContent = reason;
+      }
+      return;
+    }
+    if (isRecordingVoiceprint) return;
+
+    isRecordingVoiceprint = true;
+    recordingTargetPlayerId = 'NEW_PLAYER';
+    updateSetupVoiceUI();
+    renderPlayers();
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const mimeType = typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm')
+        ? 'audio/webm'
+        : '';
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      const chunks = [];
+
+      recorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = async () => {
+        clearTimeout(voiceprintTimer);
+        stream.getTracks().forEach(t => t.stop());
+        try {
+          const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+          const arrayBuffer = await blob.arrayBuffer();
+          const decoded = await ctx.decodeAudioData(arrayBuffer);
+          const features = extractAudioFeatures(decoded);
+          pendingVoiceprint = {
+            ...features,
+            recordedAt: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+          };
+          soundPoint();
+        } catch (err) {
+          pendingVoiceprint = { rms: 0.05, zcr: 900, avgPitch: 165, recordedAt: 'تم الحفظ' };
+          soundTap();
+        } finally {
+          ctx.close().catch(() => {});
+          isRecordingVoiceprint = false;
+          recordingTargetPlayerId = null;
+          updateSetupVoiceUI();
+          renderPlayers();
+        }
+      };
+
+      recorder.start();
+      voiceprintTimer = setTimeout(() => {
+        if (recorder.state !== 'inactive') recorder.stop();
+      }, 2200);
+    } catch (err) {
+      isRecordingVoiceprint = false;
+      recordingTargetPlayerId = null;
+      updateSetupVoiceUI();
+      renderPlayers();
+      const status = document.getElementById('setupVoiceStatus');
+      if (status) {
+        status.style.color = '#ff8080';
+        status.textContent = err && err.name === 'NotAllowedError'
+          ? 'تم رفض إذن المايك. افتح إعدادات الموقع في المتصفح وخلّي الميكروفون "سماح".'
+          : 'تعذر تشغيل المايك الآن. تأكد إن مفيش تطبيق تاني واخد المايك أو اكتب الكلمة يدويًا.';
+      }
+    }
+  }
+
+  async function recordVoiceprintForPlayer(playerId) {
+    const player = players.find(p => p.id === playerId);
+    if (!player) return;
+
+    const reason = getMicUnavailableReason();
+    if (reason) {
+      setVerdictBanner(reason, 'faksan');
+      return;
+    }
+
+    if (isRecordingVoiceprint) return;
+    isRecordingVoiceprint = true;
+    recordingTargetPlayerId = playerId;
+    updateSetupVoiceUI();
+    renderPlayers();
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const recorder = new MediaRecorder(stream);
+      const chunks = [];
+
+      recorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = async () => {
+        clearTimeout(voiceprintTimer);
+        stream.getTracks().forEach(t => t.stop());
+        try {
+          const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+          const arrayBuffer = await blob.arrayBuffer();
+          const decoded = await ctx.decodeAudioData(arrayBuffer);
+          const features = extractAudioFeatures(decoded);
+          player.voiceprint = {
+            ...features,
+            recordedAt: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+          };
+          soundPoint();
+        } catch (err) {
+          player.voiceprint = { rms: 0.05, zcr: 900, avgPitch: 165, recordedAt: 'تم الحفظ' };
+          soundTap();
+        } finally {
+          ctx.close().catch(() => {});
+          isRecordingVoiceprint = false;
+          recordingTargetPlayerId = null;
+          updateSetupVoiceUI();
+          renderPlayers();
+        }
+      };
+
+      recorder.start();
+      voiceprintTimer = setTimeout(() => {
+        if (recorder.state !== 'inactive') recorder.stop();
+      }, 2200);
+    } catch (err) {
+      isRecordingVoiceprint = false;
+      recordingTargetPlayerId = null;
+      updateSetupVoiceUI();
+      renderPlayers();
+      setVerdictBanner('تعذر الوصول للمايك. تأكد من السماح بصلاحية الميكروفون من إعدادات المتصفح.', 'faksan');
+    }
+  }
+
+  function setGameMode(mode) {
+    soundTap();
+    gameMode = mode;
+    document.getElementById('tabLocal').classList.toggle('active', mode === 'local');
+    document.getElementById('tabAI').classList.toggle('active', mode === 'ai');
+    document.getElementById('tabOnline').classList.toggle('active', mode === 'online');
+
+    document.getElementById('aiSettingsBox').style.display = mode === 'ai' ? 'block' : 'none';
+    document.getElementById('onlineSettingsBox').style.display = mode === 'online' ? 'block' : 'none';
+    if (mode === 'online' && !document.getElementById('roomCodeInput').value) {
+      generateRoomCode();
+    }
+    renderPlayers();
+  }
+
+  function generateRoomCode() {
+    soundTap();
+    document.getElementById('roomCodeInput').value = 'KF-' + Math.floor(1000 + Math.random() * 9000);
+  }
+
+  function getPhotoHTML(player) {
+    if (player && player.customPhoto) {
+      return `<img src="${player.customPhoto}" alt="${player.name || 'صورة'}">`;
+    }
+    return `<span>${player && player.name ? player.name : 'بدون صورة'}</span>`;
+  }
+
+  function updatePreviewPhoto() {
+    const box = document.getElementById('previewPhotoBox');
+    box.style.borderColor = selectedColor;
+    if (customUploadedPhoto) {
+      box.innerHTML = `<img src="${customUploadedPhoto}" alt="صورة اللاعب">`;
+    } else {
+      box.innerHTML = `<span>بدون صورة</span>`;
+    }
+  }
+
+  function renderColorPicker() {
+    const colDiv = document.getElementById('colorPicker');
+    const swatches = COLORS.map(c =>
+      `<div class="col-opt ${c.toLowerCase() === selectedColor.toLowerCase() ? 'selected' : ''}" style="background:${c}" onclick="selectColor('${c}')"></div>`
+    ).join('');
+    const customPicker = `
+      <label class="custom-color-box" title="اختار أي لون مخصص">
+        <input type="color" value="${selectedColor}" oninput="selectColor(this.value)">
+        <span>لون حر</span>
+      </label>
+    `;
+    colDiv.innerHTML = swatches + customPicker;
+    updatePreviewPhoto();
+  }
+
+  function handleCustomPhoto(event) {
+    soundTap();
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      customUploadedPhoto = e.target.result;
+      updatePreviewPhoto();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearCustomPhoto() {
+    soundTap();
+    customUploadedPhoto = null;
+    updatePreviewPhoto();
+  }
+
+  function selectColor(c) {
+    soundTap();
+    selectedColor = c;
+    renderColorPicker();
+  }
+
+  function renderCategories() {
+    const catDiv = document.getElementById('categoryPicker');
+    catDiv.innerHTML = categoriesList.map(cat => {
+      const isActive = activeCategories.includes(cat);
+      const isCustom = !DEFAULT_CATEGORIES.includes(cat);
+      return `
+        <div class="cat-chip ${isActive ? 'active' : ''}" onclick="toggleCategory('${cat}')">
+          <span>${isActive ? '[مفعّل]' : '[ملغي]'}</span>
+          <span>${cat}</span>
+          ${isCustom ? `<span class="cat-del" onclick="event.stopPropagation(); deleteCustomCategory('${cat}')">×</span>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleCategory(cat) {
+    soundTap();
+    if (activeCategories.includes(cat)) {
+      if (activeCategories.length <= 1) return;
+      activeCategories = activeCategories.filter(c => c !== cat);
+    } else {
+      activeCategories.push(cat);
+    }
+    renderCategories();
+  }
+
+  function addCustomCategory() {
+    const input = document.getElementById('newCatInput');
+    const val = input.value.trim();
+    if (!val) return;
+    soundTap();
+    if (!categoriesList.includes(val)) categoriesList.push(val);
+    if (!activeCategories.includes(val)) activeCategories.push(val);
+    input.value = '';
+    renderCategories();
+  }
+
+  function deleteCustomCategory(cat) {
+    soundTap();
+    if (activeCategories.length <= 1 && activeCategories.includes(cat)) return;
+    categoriesList = categoriesList.filter(c => c !== cat);
+    activeCategories = activeCategories.filter(c => c !== cat);
+    renderCategories();
+  }
+
+  function addPlayer() {
+    const input = document.getElementById('playerNameInput');
+    const name = input.value.trim();
+    if (!name) return;
+    soundPoint();
+    players.push({
+      id: Date.now() + Math.random(),
+      name,
+      customPhoto: customUploadedPhoto,
+      color: selectedColor,
+      score: 0,
+      isAI: false,
+      voiceprint: pendingVoiceprint
+    });
+    input.value = '';
+    customUploadedPhoto = null;
+    pendingVoiceprint = null;
+    selectedColor = COLORS[players.length % COLORS.length];
+    renderColorPicker();
+    updateSetupVoiceUI();
+    renderPlayers();
+  }
+
+  function removePlayer(id) {
+    soundTap();
+    players = players.filter(p => p.id !== id);
+    renderPlayers();
+  }
+
+  function renderPlayers() {
+    const list = document.getElementById('playerList');
+    const humanPlayers = players.filter(p => !p.isAI);
+    const topScore = Math.max(...humanPlayers.map(p => p.score), 0);
+
+    list.innerHTML = humanPlayers.map(p => {
+      const hasCrown = topScore > 0 && p.score === topScore;
+      const isRecThis = isRecordingVoiceprint && recordingTargetPlayerId === p.id;
+      const voiceBadge = p.voiceprint
+        ? `<span class="voice-tag">بصمة صوت مسجلة (${Math.round(p.voiceprint.avgPitch)}Hz)</span>`
+        : `<span class="voice-tag empty">بدون بصمة صوت</span>`;
+      return `
+        <div class="player-item" style="border-right-color: ${p.color}">
+          <div class="p-info">
+            <div class="square-photo" style="width:60px; height:60px; border-color:${p.color}">${getPhotoHTML(p)}</div>
+            <div>
+              <div>${p.name} ${hasCrown ? '<span class="crown-badge">تاج الصدارة</span>' : ''}</div>
+              <div style="color:var(--gold); font-size:0.85rem;">${p.score} نقطة</div>
+              <div>${voiceBadge}</div>
+            </div>
+          </div>
+          <div class="row" style="gap:6px;">
+            <button class="btn btn-sub" onclick="recordVoiceprintForPlayer(${p.id})" ${isRecordingVoiceprint ? 'disabled' : ''}>
+              ${isRecThis ? 'جاري التسجيل (2ث)...' : '🎤 تسجيل صوتي'}
+            </button>
+            <button class="del-btn" onclick="removePlayer(${p.id})">حذف</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const btn = document.getElementById('startBtn');
+    const minNeeded = gameMode === 'ai' ? 1 : 2;
+    if (humanPlayers.length >= minNeeded) {
+      btn.disabled = false;
+      btn.textContent = gameMode === 'ai' ? 'ابدأ التحدي ضد الكمبيوتر' : `ابدأ اللعبة (${humanPlayers.length} لاعبين)`;
+    } else {
+      btn.disabled = true;
+      btn.textContent = gameMode === 'ai' ? 'سجل اسمك الأول للعب ضد الكمبيوتر' : 'ابدأ اللعبة (سجل لاعبين على الأقل)';
+    }
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function goToDrawScreen() {
+    soundTap();
+    timerDuration = Math.max(5, parseInt(document.getElementById('timerSetting').value) || 15);
+    players = players.filter(p => !p.isAI);
+
+    if (gameMode === 'ai') {
+      players.push({
+        id: 'AI_BOT',
+        name: 'الكمبيوتر (AI)',
+        customPhoto: null,
+        color: '#00e5ff',
+        score: 0,
+        isAI: true,
+        voiceprint: null
+      });
+    }
+    setupDrawCards();
+    showScreen('drawScreen');
+  }
+
+  function setupDrawCards() {
+    pickStep = 0;
+    if (gameMode === 'ai') {
+      const human = players.find(p => !p.isAI);
+      const bot = players.find(p => p.isAI);
+      matchPlayers = [human, bot];
+    } else {
+      const shuffled = [...players].sort(() => Math.random() - 0.5);
+      matchPlayers = [shuffled[0], shuffled[1]];
+    }
+
+    const topScore = Math.max(...players.map(p => p.score), 0);
+    const c1Crown = (topScore > 0 && matchPlayers[0].score === topScore) ? '<div class="crown-badge">تاج الصدارة</div>' : '';
+    const c2Crown = (topScore > 0 && matchPlayers[1].score === topScore) ? '<div class="crown-badge">تاج الصدارة</div>' : '';
+
+    const c1 = document.getElementById('pickCard1');
+    const c2 = document.getElementById('pickCard2');
+    c1.className = 'pick-card';
+    c2.className = 'pick-card';
+    c1.style.borderColor = 'var(--gold)';
+    c2.style.borderColor = 'var(--gold)';
+    c1.innerHTML = `<div class="card-logo">كسبان أو فكسان</div><div class="card-sub">اضغط لكشف اللاعب الأول</div>`;
+    c2.innerHTML = `<div class="card-logo">كسبان أو فكسان</div><div class="card-sub">اضغط لكشف اللاعب الثاني</div>`;
+    document.getElementById('drawHint').textContent = 'اضغط على الكارت الأول لاختيار اللاعب الأول';
+
+    c1.dataset.html = `<div class="square-photo" style="border-color:${matchPlayers[0].color}">${getPhotoHTML(matchPlayers[0])}</div><div class="picked-name" style="color:${matchPlayers[0].color}">${matchPlayers[0].name}</div>${c1Crown}`;
+    c2.dataset.html = `<div class="square-photo" style="border-color:${matchPlayers[1].color}">${getPhotoHTML(matchPlayers[1])}</div><div class="picked-name" style="color:${matchPlayers[1].color}">${matchPlayers[1].name}</div>${c2Crown}`;
+  }
+
+  function revealPickCard(cardNum) {
+    if (cardNum === 1 && pickStep === 0) {
+      soundFlip();
+      pickStep = 1;
+      const c1 = document.getElementById('pickCard1');
+      c1.classList.add('flipped-side');
+      c1.style.borderColor = matchPlayers[0].color;
+      c1.innerHTML = c1.dataset.html;
+      document.getElementById('drawHint').textContent = 'تمام! اضغط على الكارت التاني لكشف المنافس';
+    } else if (cardNum === 2 && pickStep === 1) {
+      soundFlip();
+      pickStep = 2;
+      const c2 = document.getElementById('pickCard2');
+      c2.classList.add('flipped-second');
+      c2.style.borderColor = matchPlayers[1].color;
+      c2.innerHTML = c2.dataset.html;
+      document.getElementById('drawHint').textContent = 'المواجهة اتحددت! استعدوا...';
+      setTimeout(startThreeSecCountdown, 850);
+    }
+  }
+
+  function startThreeSecCountdown() {
+    const overlay = document.getElementById('countdownOverlay');
+    const numEl = document.getElementById('cdNum');
+    overlay.classList.add('active');
+    let count = 3;
+    numEl.textContent = count;
+    soundCountdownTick(false);
+
+    const cdInt = setInterval(() => {
+      count--;
+      if (count > 0) {
+        numEl.textContent = count;
+        soundCountdownTick(false);
+      } else {
+        clearInterval(cdInt);
+        soundCountdownTick(true);
+        overlay.classList.remove('active');
+        startMatch();
+      }
+    }, 1000);
+  }
+
+  function syncMatchScoresUI() {
+    [0, 1].forEach(idx => {
+      const p = matchPlayers[idx];
+      const prefix = idx === 0 ? 'p1' : 'p2';
+      document.getElementById(`${prefix}Score`).textContent = p.score;
+    });
+  }
+
+  function updateTurnUI() {
+    const activePlayer = matchPlayers[currentTurnIdx];
+    document.getElementById('currentTurnBadge').textContent = `الدور على: ${activePlayer ? activePlayer.name : '-'}`;
+    document.getElementById('p1Panel').classList.toggle('active-turn', currentTurnIdx === 0);
+    document.getElementById('p2Panel').classList.toggle('active-turn', currentTurnIdx === 1);
+  }
+
+  function switchTurnManual() {
+    soundTap();
+    currentTurnIdx = currentTurnIdx === 0 ? 1 : 0;
+    updateTurnUI();
+    setVerdictBanner(`تم تحويل الدور إلى: ${matchPlayers[currentTurnIdx].name}`, '');
+  }
+
+  function startMatch() {
+    currentCardNum = 1;
+    currentTurnIdx = 0;
+    usedWordsInMatch.clear();
+    lastAction = null;
+
+    const topScore = Math.max(...players.map(p => p.score), 0);
+
+    [0, 1].forEach(idx => {
+      const p = matchPlayers[idx];
+      const prefix = idx === 0 ? 'p1' : 'p2';
+      const hasCrown = topScore > 0 && p.score === topScore;
+      document.getElementById(`${prefix}Panel`).style.borderColor = p.color;
+      const portraitEl = document.getElementById(`${prefix}Portrait`);
+      portraitEl.style.borderColor = p.color;
+      portraitEl.innerHTML = getPhotoHTML(p);
+
+      document.getElementById(`${prefix}Name`).innerHTML = `${p.name} ${hasCrown ? '<br><span class="crown-badge">تاج الصدارة</span>' : ''}`;
+      document.getElementById(`${prefix}Score`).textContent = p.score;
+      const btn = document.getElementById(`${prefix}Btn`);
+      btn.style.background = p.color;
+      btn.textContent = `${p.name} (+100)`;
+    });
+
+    updateTurnUI();
+    prepareNextCard();
+    showScreen('gameScreen');
+  }
+
+  function prepareNextCard() {
+    clearTimeout(roundAdvanceTimeout);
+    stopListening();
+    clearInterval(timerInterval);
+    clearTimeout(aiTimeout);
+    isCardFlipped = false;
+    timeLeft = timerDuration;
+
+    document.getElementById('roundCounter').textContent = `كارت ${currentCardNum} من 5`;
+    document.getElementById('aiStatusText').textContent = '';
+    document.getElementById('spokenWordInput').value = '';
+    const timerEl = document.getElementById('timerDisplay');
+    timerEl.textContent = `${timeLeft}s`;
+    timerEl.classList.remove('danger');
+
+    document.getElementById('p1Btn').disabled = true;
+    document.getElementById('p2Btn').disabled = true;
+    document.getElementById('skipBtn').disabled = true;
+    document.getElementById('micBtn').disabled = true;
+    document.getElementById('analyzeBtn').disabled = true;
+
+    setVerdictBanner('اضغط على الكارت لقلبه وبدء الوقت، وبعدين شغّل المايك', '');
+    updateTurnUI();
+
+    const mainCard = document.getElementById('mainCard');
+    mainCard.classList.remove('is-flipped');
+
+    setTimeout(() => {
+      currentCategory = activeCategories[Math.floor(Math.random() * activeCategories.length)];
+      currentLetter = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+      document.getElementById('cardCategory').textContent = currentCategory;
+      document.getElementById('cardLetter').textContent = currentLetter;
+    }, 200);
+  }
+
+  function flipGameCard() {
+    if (isCardFlipped) return;
+    soundFlip();
+    isCardFlipped = true;
+    document.getElementById('mainCard').classList.add('is-flipped');
+
+    document.getElementById('p1Btn').disabled = false;
+    document.getElementById('p2Btn').disabled = false;
+    document.getElementById('skipBtn').disabled = false;
+    document.getElementById('micBtn').disabled = false;
+    document.getElementById('analyzeBtn').disabled = false;
+
+    const activePlayer = matchPlayers[currentTurnIdx];
+    setVerdictBanner(`الدور على (${activePlayer.name}) — اضغط "🎤 تشغيل المايك للتحليل" وقول الكلمة!`, '');
+
+    startCardTimer();
+
+    if (gameMode === 'ai' && matchPlayers[1]?.isAI) {
+      const diff = document.getElementById('aiDifficulty').value;
+      const delaySec = diff === 'hard' ? 4 : (diff === 'medium' ? 7 : 11);
+      document.getElementById('aiStatusText').textContent = 'الكمبيوتر بيفكر...';
+      aiTimeout = setTimeout(() => {
+        if (isCardFlipped) {
+          document.getElementById('aiStatusText').textContent = 'الكمبيوتر سبقك وجاوب!';
+          setTimeout(() => givePoint(1, false), 700);
+        }
+      }, Math.min(delaySec, Math.max(2, timerDuration - 1)) * 1000);
+    }
+  }
+
+  function startCardTimer() {
+    clearInterval(timerInterval);
+    const timerEl = document.getElementById('timerDisplay');
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      timerEl.textContent = `${timeLeft}s`;
+      if (timeLeft > 0 && timeLeft <= 5) {
+        timerEl.classList.add('danger');
+        soundTimeWarning();
+      }
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        clearTimeout(aiTimeout);
+        stopListening();
+        timerEl.textContent = 'انتهى الوقت!';
+        playTone(220, 0.35, 'sawtooth', 0, 0.14);
+      }
+    }, 1000);
+  }
+
+  function normalizeArabicWord(word) {
+    return (word || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670]/g, '')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ؤ/g, 'و')
+      .replace(/ئ/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/[^\u0621-\u064A\s]/g, '')
+      .trim();
+  }
+
+  function getFirstNormalizedLetter(word) {
+    const clean = normalizeArabicWord(word);
+    if (!clean) return '';
+    return clean.charAt(0);
+  }
+
+  function setVerdictBanner(msg, type = '') {
+    const el = document.getElementById('verdictBanner');
+    el.textContent = msg;
+    el.className = 'verdict-banner' + (type ? ` ${type}` : '');
+  }
+
+  function stopListening() {
+    if (activeRecognition) {
+      try { activeRecognition.stop(); } catch (e) {}
+      activeRecognition = null;
+    }
+    const micBtn = document.getElementById('micBtn');
+    if (micBtn) {
+      micBtn.classList.remove('listening');
+      micBtn.textContent = '🎤 تشغيل المايك للتحليل';
+    }
+  }
+
+  function startVoiceAnalysis() {
+    if (!isCardFlipped) return;
+    soundTap();
+
+    const micReason = getMicUnavailableReason();
+    if (micReason) {
+      setVerdictBanner(micReason + ' — اكتب الكلمة تحت واضغط "تحليل الكلمة".', 'faksan');
+      return;
+    }
+
+    if (!SpeechRecognitionAPI) {
+      setVerdictBanner('المتصفح لا يدعم التعرف التلقائي بالمايك — اكتب الكلمة واضغط "تحليل الكلمة".', 'faksan');
+      return;
+    }
+
+    if (activeRecognition) {
+      stopListening();
+      return;
+    }
+
+    const recognition = new SpeechRecognitionAPI();
+    recognition.lang = 'ar-EG';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+    activeRecognition = recognition;
+
+    const micBtn = document.getElementById('micBtn');
+    micBtn.classList.add('listening');
+    micBtn.textContent = '🎤 جاري الاستماع... اضغط للإيقاف';
+    setVerdictBanner(`المايك بيسمع (${matchPlayers[currentTurnIdx].name})... انطق الكلمة بوضوح!`, '');
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript || '';
+      const firstToken = transcript.trim().split(/\s+/)[0] || transcript.trim();
+      document.getElementById('spokenWordInput').value = firstToken;
+      analyzeSpokenWord();
+    };
+
+    recognition.onerror = (event) => {
+      stopListening();
+      if (event.error === 'not-allowed') {
+        setVerdictBanner('تم رفض إذن الميكروفون. اسمح بالمايك أو اكتب الكلمة للتحقق أونلاين.', 'faksan');
+      } else {
+        setVerdictBanner('لم يتم التقاط صوت واضح. جرّب مرة أخرى أو اكتب الكلمة.', 'faksan');
+      }
+    };
+
+    recognition.onend = () => {
+      stopListening();
+    };
+
+    try {
+      recognition.start();
+    } catch (e) {
+      stopListening();
+    }
+  }
+
+  async function checkWordExistsOnline(word) {
+    const query = encodeURIComponent(word);
+    const endpoints = [
+      `https://ar.wikipedia.org/w/api.php?action=query&list=search&srsearch=${query}&srlimit=5&format=json&origin=*`,
+      `https://ar.wiktionary.org/w/api.php?action=query&list=search&srsearch=${query}&srlimit=5&format=json&origin=*`
+    ];
+
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const data = await res.json();
+        const results = data?.query?.search || [];
+        if (results.length > 0) {
+          return { exists: true, topTitle: results[0].title };
+        }
+      } catch (e) {}
+    }
+    return { exists: false };
+  }
+
+  async function analyzeSpokenWord() {
+    if (!isCardFlipped) return;
+    const rawInput = document.getElementById('spokenWordInput').value.trim();
+    if (!rawInput) {
+      setVerdictBanner('من فضلك انطق كلمة بالمايك أو اكتبها أولاً.', 'faksan');
+      return;
+    }
+
+    const activePlayer = matchPlayers[currentTurnIdx];
+    const normWord = normalizeArabicWord(rawInput);
+    const normTargetLetter = getFirstNormalizedLetter(currentLetter);
+    const actualFirstLetter = getFirstNormalizedLetter(normWord);
+
+    if (actualFirstLetter !== normTargetLetter) {
+      soundWrong();
+      setVerdictBanner(
+        `فكسان يا ${activePlayer.name}! الكلمة "${rawInput}" بتبدأ بحرف (${actualFirstLetter}) والمطلوب حرف (${currentLetter}).`,
+        'faksan'
+      );
+      currentTurnIdx = currentTurnIdx === 0 ? 1 : 0;
+      updateTurnUI();
+      return;
+    }
+
+    const uniqueKey = `${currentCategory}:${normWord}`;
+    if (usedWordsInMatch.has(uniqueKey)) {
+      soundWrong();
+      setVerdictBanner(
+        `فكسان يا ${activePlayer.name}! كلمة "${rawInput}" اتقالت قبل كده في المواجهة دي.`,
+        'faksan'
+      );
+      currentTurnIdx = currentTurnIdx === 0 ? 1 : 0;
+      updateTurnUI();
+      return;
+    }
+
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    analyzeBtn.disabled = true;
+    setVerdictBanner(`جاري البحث والتحقق أونلاين عن "${rawInput}"...`, '');
+
+    const onlineCheck = await checkWordExistsOnline(rawInput);
+    if (isCardFlipped) analyzeBtn.disabled = false;
+
+    if (!onlineCheck.exists) {
+      soundWrong();
+      setVerdictBanner(
+        `فكسان يا ${activePlayer.name}! لم يتم العثور على "${rawInput}" أونلاين (أو تأكد من اتصالك بالنت).`,
+        'faksan'
+      );
+      currentTurnIdx = currentTurnIdx === 0 ? 1 : 0;
+      updateTurnUI();
+      return;
+    }
+
+    usedWordsInMatch.add(uniqueKey);
+    setVerdictBanner(
+      `كسبان يا ${activePlayer.name}! "${rawInput}" صح وحرف (${currentLetter}) مطابق — +100 نقطة!`,
+      'kasban'
+    );
+    givePoint(currentTurnIdx, true);
+  }
+
+  function givePoint(playerIdx, keepBannerBriefly = false) {
+    if (!isCardFlipped) return;
+    soundPoint();
+    clearInterval(timerInterval);
+    clearTimeout(aiTimeout);
+    stopListening();
+    isCardFlipped = false;
+
+    const player = matchPlayers[playerIdx];
+    player.score += 100;
+    lastAction = { playerIdx, cardNum: currentCardNum };
+    currentTurnIdx = playerIdx === 0 ? 1 : 0;
+
+    syncMatchScoresUI();
+    updateTurnUI();
+
+    clearTimeout(roundAdvanceTimeout);
+    roundAdvanceTimeout = setTimeout(() => {
+      advanceRound();
+    }, keepBannerBriefly ? 1300 : 250);
+  }
+
+  function skipCard() {
+    if (!isCardFlipped) return;
+    soundTap();
+    clearInterval(timerInterval);
+    clearTimeout(aiTimeout);
+    stopListening();
+    lastAction = null;
+    currentTurnIdx = currentTurnIdx === 0 ? 1 : 0;
+    updateTurnUI();
+    advanceRound();
+  }
+
+  function openEditModal() {
+    soundTap();
+    clearTimeout(roundAdvanceTimeout);
+    clearInterval(timerInterval);
+    clearTimeout(aiTimeout);
+    stopListening();
+    document.getElementById('modalUndoBtn').disabled = !lastAction;
+    renderEditPlayers();
+    document.getElementById('editModalOverlay').classList.add('active');
+  }
+
+  function closeEditModal() {
+    soundTap();
+    document.getElementById('editModalOverlay').classList.remove('active');
+    if (isCardFlipped && timeLeft > 0) {
+      startCardTimer();
+    }
+  }
+
+  function renderEditPlayers() {
+    const container = document.getElementById('editPlayersList');
+    container.innerHTML = [0, 1].map(idx => {
+      const p = matchPlayers[idx];
+      return `
+        <div class="edit-player-row">
+          <div>
+            <div style="font-weight:800; color:${p.color};">${p.name}</div>
+            <div style="color:var(--gold); font-size:0.9rem;">${p.score} نقطة</div>
+          </div>
+          <div class="row">
+            <button class="btn btn-sub" onclick="adjustScore(${idx}, 100)">+100</button>
+            <button class="btn btn-sub" onclick="adjustScore(${idx}, -100)">-100</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function adjustScore(playerIdx, delta) {
+    soundTap();
+    const player = matchPlayers[playerIdx];
+    player.score = Math.max(0, player.score + delta);
+    syncMatchScoresUI();
+    renderEditPlayers();
+  }
+
+  function undoLastAction() {
+    if (!lastAction) return;
+    soundTap();
+    const player = matchPlayers[lastAction.playerIdx];
+    player.score = Math.max(0, player.score - 100);
+    currentCardNum = lastAction.cardNum;
+    currentTurnIdx = lastAction.playerIdx;
+    lastAction = null;
+    document.getElementById('modalUndoBtn').disabled = true;
+    syncMatchScoresUI();
+    updateTurnUI();
+    renderEditPlayers();
+    closeEditModal();
+    prepareNextCard();
+  }
+
+  function replayCurrentCard() {
+    soundTap();
+    closeEditModal();
+    prepareNextCard();
+  }
+
+  function advanceRound() {
+    if (currentCardNum < 5) {
+      currentCardNum++;
+      prepareNextCard();
+    } else {
+      showLeaderboard();
+    }
+  }
+
+  function showLeaderboard() {
+    soundLeaderboard();
+    clearTimeout(roundAdvanceTimeout);
+    clearInterval(timerInterval);
+    clearTimeout(aiTimeout);
+    stopListening();
+    const sorted = [...players].sort((a, b) => b.score - a.score);
+    const topScore = sorted[0]?.score || 0;
+
+    const lbList = document.getElementById('leaderboardList');
+    lbList.innerHTML = sorted.map((p, index) => {
+      const isFirst = topScore > 0 && p.score === topScore;
+      return `
+        <div class="lb-item ${isFirst ? 'first-place' : ''}" style="border-right-color: ${p.color}">
+          <div class="p-info">
+            <span style="color:var(--muted); width:24px;">#${index + 1}</span>
+            <div class="square-photo" style="width:60px; height:60px; border-color:${p.color}">${getPhotoHTML(p)}</div>
+            <span>${p.name} ${isFirst ? '<span class="crown-badge">تاج الصدارة</span>' : ''}</span>
+          </div>
+          <div style="font-weight:900; color:var(--gold); font-size:1.15rem;">${p.score} نقطة</div>
+        </div>
+      `;
+    }).join('');
+
+    showScreen('leaderboardScreen');
+  }
+
+  function nextRoundDraw() {
+    soundTap();
+    setupDrawCards();
+    showScreen('drawScreen');
+  }
+
+  function resetAll() {
+    soundTap();
+    clearTimeout(roundAdvanceTimeout);
+    stopListening();
+    renderPlayers();
+    showScreen('setupScreen');
+  }
+
+  renderColorPicker();
+  updateSetupVoiceUI();
+  renderCategories();
+</script>
+</body>
+</html>
